@@ -32,7 +32,20 @@ class EnvConfig:
 
     def get_total_budget(self) -> int:
         """Compute total_budget from budget_ratio if not set."""
+        if self.num_questions <= 0:
+            raise ValueError("num_questions must be > 0")
+        if self.min_tokens <= 0:
+            raise ValueError("min_tokens must be > 0")
+        if self.max_tokens < self.min_tokens:
+            raise ValueError("max_tokens must be >= min_tokens")
+
         if self.total_budget is not None:
+            if self.total_budget <= 0:
+                raise ValueError("total_budget must be > 0 when provided")
             return self.total_budget
+
+        if self.budget_ratio <= 0:
+            raise ValueError("budget_ratio must be > 0 when total_budget is not set")
+
         avg_tokens = (self.min_tokens + self.max_tokens) / 2.0
         return int(self.budget_ratio * self.num_questions * avg_tokens)
