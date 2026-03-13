@@ -15,12 +15,18 @@ def compute_reward(
     """
     correctness = 1.0 if was_correct else -0.1
 
-    fair_share = total_budget / num_questions
-    spend_ratio = tokens_allocated / fair_share if fair_share > 0 else 0.0
+    safe_question_count = max(num_questions, 1)
+    fair_share = total_budget / safe_question_count
+
+    # Guard against negative allocations from upstream callers so reward shaping
+    # remains bounded and interpretable.
+    safe_tokens_allocated = max(tokens_allocated, 0)
+
+    spend_ratio = safe_tokens_allocated / fair_share if fair_share > 0 else 0.0
     cost_penalty = beta * max(0.0, spend_ratio - 1.0)
 
     efficiency_bonus = (
-        gamma * (1.0 - tokens_allocated / total_budget) if was_correct and total_budget > 0 else 0.0
+        gamma * (1.0 - safe_tokens_allocated / total_budget) if was_correct and total_budget > 0 else 0.0
     )
 
     return correctness - cost_penalty + efficiency_bonus
