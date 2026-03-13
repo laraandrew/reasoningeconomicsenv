@@ -112,13 +112,12 @@ class ReasonBudgetEnvironment(Environment[ReasonBudgetAction, ReasonBudgetObserv
         if seed is not None:
             self._sampler = EpisodeSampler(seed=seed)
         self._episode_id = episode_id or str(uuid.uuid4())
+        requested_questions = self.num_questions
         self._questions = self._sampler.sample_episode(
-            self.num_questions,
+            requested_questions,
             self.config.difficulty_mix,
             seed=seed,
         )
-        if len(self._questions) < self.num_questions:
-            self.num_questions = len(self._questions)
         self.total_budget = self.config.get_total_budget()
         self._remaining_budget = self.total_budget
         self._step_idx = 0
@@ -180,11 +179,12 @@ class ReasonBudgetEnvironment(Environment[ReasonBudgetAction, ReasonBudgetObserv
             solver.set_question_id(question.id)
         result = solver.solve(question.text, question.answer, spend)
         self._total_correct += 1 if result.was_correct else 0
+        episode_question_count = max(len(self._questions), 1)
         reward = compute_reward(
             result.was_correct,
             spend,
             self.total_budget,
-            self.num_questions,
+            episode_question_count,
             beta=self.config.beta,
             gamma=self.config.gamma,
         )
