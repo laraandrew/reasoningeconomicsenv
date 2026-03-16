@@ -28,7 +28,7 @@ dependencies = [
 dev = ["pytest", "pytest-cov", "black", "ruff"]
 
 [project.scripts]
-server = "reasonbudget_gym.server.app:main"
+server = "server.app:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
