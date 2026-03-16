@@ -17,7 +17,7 @@ RL environment for sequential reasoning budget allocation. The project is **Open
   - `obs = env.reset(seed=..., episode_id=...)` → `ReasonBudgetObservation`
   - `obs = env.step(ReasonBudgetAction(token_allocation=tokens))` → `ReasonBudgetObservation` (with `obs.reward`, `obs.done`)
   - `state = env.state` → `ReasonBudgetState`
-- **Deployment**: OpenEnv HTTP/WebSocket server in `reasonbudget_gym.server.app`. For remote use, use OpenEnv's generic client with dict actions/observations, e.g. `step({"token_allocation": 350})`. See `reasonbudget_gym.client` for a short example.
+- **Deployment**: OpenEnv HTTP/WebSocket server in `server.app`. For remote use, use OpenEnv's generic client with dict actions/observations, e.g. `step({"token_allocation": 350})`. See `client` for a short example.
 
 ## Install
 
@@ -28,12 +28,9 @@ pip install -e .
 ## Quick start
 
 ```python
-from reasonbudget_gym.env import (
-    EnvConfig,
-    ReasonBudgetEnvironment,
-    ReasonBudgetAction,
-    ReasonBudgetObservation,
-)
+from env.config import EnvConfig
+from env.reason_budget_env import ReasonBudgetEnvironment
+from env.models import ReasonBudgetAction, ReasonBudgetObservation
 env = ReasonBudgetEnvironment(config=EnvConfig(num_questions=10))
 obs = env.reset(seed=42)
 while not obs.done:
