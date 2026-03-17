@@ -43,7 +43,7 @@ print(env.state.total_correct, env.state.questions_answered)
 ## Run server
 
 ```bash
-uvicorn reasonbudget_gym.server.app:app --host 0.0.0.0 --port 8000
+uvicorn server.app:app --host 0.0.0.0 --port 8000
 ```
 
 Or with uv: `uv run server` (from project root).
