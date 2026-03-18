@@ -6,7 +6,7 @@ from typing import Optional
 
 from datasets import load_dataset
 
-from reasonbudget_gym.data.difficulty_labels import classify_question
+from data.difficulty_labels import classify_question
 
 
 def _extract_boxed(text: str) -> Optional[str]:

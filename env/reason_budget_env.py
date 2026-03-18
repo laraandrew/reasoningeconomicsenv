@@ -3,10 +3,10 @@
 import uuid
 from typing import Optional
 
-from reasonbudget_gym.env.config import EnvConfig
-from reasonbudget_gym.env.episode_sampler import EpisodeSampler, Question
-from reasonbudget_gym.env.models import ReasonBudgetAction, ReasonBudgetObservation, ReasonBudgetState
-from reasonbudget_gym.env.reward import compute_reward
+from env.config import EnvConfig
+from env.episode_sampler import EpisodeSampler, Question
+from env.models import ReasonBudgetAction, ReasonBudgetObservation, ReasonBudgetState
+from env.reward import compute_reward
 
 try:
     from openenv.core.env_server.interfaces import Environment
@@ -89,10 +89,10 @@ class ReasonBudgetEnvironment(Environment[ReasonBudgetAction, ReasonBudgetObserv
         if self._solver is not None:
             return self._solver
         if self.config.use_cache:
-            from reasonbudget_gym.solver.cached_solver import CachedSolver
+            from solver.cached_solver import CachedSolver
             self._solver = CachedSolver(self.config.cache_path)
         else:
-            from reasonbudget_gym.solver.live_solver import LiveSolver
+            from solver.live_solver import LiveSolver
             self._solver = LiveSolver(self.config.solver_model)
         return self._solver
 

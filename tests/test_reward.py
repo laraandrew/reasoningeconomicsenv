@@ -1,4 +1,12 @@
-from env.reward import compute_reward
+import importlib.util
+import pathlib
+
+reward_path = pathlib.Path(__file__).resolve().parents[1] / "env" / "reward.py"
+spec = importlib.util.spec_from_file_location("reward_module", reward_path)
+reward_module = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+spec.loader.exec_module(reward_module)
+compute_reward = reward_module.compute_reward
 
 
 def test_compute_reward_handles_zero_questions():
