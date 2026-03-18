@@ -12,6 +12,6 @@ OpenEnv's generic client with dict actions and observations. Example:
         print(obs.get("reward"), obs.get("done"))
 
 Action and observation schemas match ReasonBudgetAction and ReasonBudgetObservation
-in reasonbudget_gym.env.models (e.g. observation has question_embedding, remaining_budget,
+in env.models (e.g. observation has question_embedding, remaining_budget,
 questions_remaining, step_idx, budget_per_remaining, accuracy_so_far, done, reward).
 """
