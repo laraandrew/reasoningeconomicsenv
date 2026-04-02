@@ -1,0 +1,2 @@
+docs/*.png filter=lfs diff=lfs merge=lfs -text
+reasonbudget_gym/data/*.npy filter=lfs diff=lfs merge=lfs -text

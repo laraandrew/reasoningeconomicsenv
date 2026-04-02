@@ -1,55 +1,23 @@
-# Multi-stage build for ReasoningEconomicsEnv OpenEnv environment.
-# Build context: project root (ReasoningEconomicsEnv/). Copy into /app/env.
-
-ARG BASE_IMAGE=ghcr.io/meta-pytorch/openenv-base:latest
-FROM ${BASE_IMAGE} AS builder
+FROM python:3.11-slim
 
 WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
-# Copy entire project (reasonbudget_gym, pyproject.toml, etc.)
-COPY . /app/env
+# Copy only the files needed to serve the packaged environment.
+COPY pyproject.toml README.md openenv.yaml ./
+COPY reasonbudget_gym ./reasonbudget_gym
 
-WORKDIR /app/env
+# The Space serves the bundled cached environment, so it only needs the
+# lightweight runtime deps plus an editable install of this package.
+RUN pip install --no-cache-dir \
+    "fastapi>=0.110.0" \
+    "uvicorn[standard]>=0.29.0" \
+    "pydantic>=2.0" \
+    "numpy>=1.24" \
+    "hatchling" \
+ && pip install --no-cache-dir --no-deps -e .
 
-# Ensure uv is available
-RUN if ! command -v uv >/dev/null 2>&1; then \
-    curl -LsSf https://astral.sh/uv/install.sh | sh && \
-    mv /root/.local/bin/uv /usr/local/bin/uv && \
-    mv /root/.local/bin/uvx /usr/local/bin/uvx; \
-    fi
+EXPOSE 8000
 
-# Install git for building from git repos (e.g. openenv)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    git \
-    && rm -rf /var/lib/apt/lists/*
-
-# Install dependencies; use --frozen only if uv.lock exists
-RUN --mount=type=cache,target=/root/.cache/uv \
-    if [ -f uv.lock ]; then \
-    uv sync --frozen --no-install-project --no-editable; \
-    else \
-    uv sync --no-install-project --no-editable; \
-    fi
-
-RUN --mount=type=cache,target=/root/.cache/uv \
-    if [ -f uv.lock ]; then \
-    uv sync --frozen --no-editable; \
-    else \
-    uv sync --no-editable; \
-    fi
-
-# Final runtime stage
-FROM ${BASE_IMAGE}
-
-WORKDIR /app
-
-COPY --from=builder /app/env/.venv /app/.venv
-COPY --from=builder /app/env /app/env
-
-ENV PATH="/app/.venv/bin:$PATH"
-ENV PYTHONPATH="/app/env:$PYTHONPATH"
-
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
-
-CMD ["sh", "-c", "cd /app/env && uvicorn reasonbudget_gym.server.app:app --host 0.0.0.0 --port 8000"]
+CMD ["uvicorn", "reasonbudget_gym.server.app:app", "--host", "0.0.0.0", "--port", "8000"]
